@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Gang War: Session 5 DM Command Brief (The Iron Pit &amp; Outer City)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f1117;
+      --sidebar: #161922;
+      --card: #1a1f2b;
+      --content: #131720;
+      --border: #2c3344;
+      --foreground: #e8ecf5;
+      --muted: #9aa4ba;
+      --primary: #d9a441;
+      --primary-fg: #12100b;
+      --success: #3fb97c;
+      --warning: #e5a93c;
+      --error: #e55b5b;
+      --accent: #7c68ee;
+    }
+    html.light {
+      --background: #f5f3ee;
+      --sidebar: #ece8df;
+      --card: #ffffff;
+      --content: #f8f7f3;
+      --border: #d7d1c4;
+      --foreground: #1d212b;
+      --muted: #5c6375;
+      --primary: #9c6812;
+      --primary-fg: #ffffff;
+      --success: #1f8252;
+      --warning: #b36b00;
+      --error: #c43131;
+      --accent: #5e4cc4;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    .tab-btn[aria-selected="true"], .pill-active {
+      background-color: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .clock-pip {
+      width: 12px; height: 12px; border-radius: 9999px;
+      border: 1.5px solid var(--border); cursor: pointer;
+    }
+    .clock-pip.filled { background-color: var(--error); border-color: var(--error); }
+    .clock-pip.warn { background-color: var(--warning); border-color: var(--warning); }
+    .clock-pip.cool { background-color: var(--primary); border-color: var(--primary); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 text-sm">
+  <header class="sticky top-0 z-30 bg-[var(--sidebar)] border-b border-[var(--border)] px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="hdr-badge" class="px-2 py-0.5 text-xs font-semibold rounded border border-[var(--warning)] text-[var(--warning)]"></span>
+            <span id="hdr-sub" class="text-xs text-[var(--muted)] font-mono"></span>
+          </div>
+          <h1 id="hdr-title" class="text-lg font-bold tracking-tight mt-0.5"></h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="tick-bar" class="flex items-center gap-1 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs"></div>
+          <div class="flex items-center gap-1.5 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs">
+            <span class="text-[var(--muted)]">Gold:</span>
+            <button id="gold-minus" class="px-1.5 py-0.5 rounded border border-[var(--border)] font-mono">-5</button>
+            <span id="gold-val" class="font-mono font-bold text-[var(--warning)] min-w-[48px] text-center"></span>
+            <button id="gold-plus" class="px-1.5 py-0.5 rounded border border-[var(--border)] font-mono">+10</button>
+          </div>
+          <button id="theme-btn" class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs font-semibold">Light Mode</button>
+          <input id="search-box" type="search" placeholder="Search pins, NPCs, scores..." class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-1.5 text-xs w-48 focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2">
+        <div id="tick-banner" class="lg:col-span-5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs"></div>
+        <div id="party-strip" class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1"></div>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5" role="tablist">
+        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--card)]" data-tab="overview" aria-selected="true">1. Map, Opening &amp; Clocks</button>
+        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--card)]" data-tab="scenes" aria-selected="false">2. Scenes &amp; Scores</button>
+        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--card)]" data-tab="npcs" aria-selected="false">3. NPCs &amp; Props</button>
+        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold border border-[var(--border)] bg-[var(--card)]" data-tab="combat" aria-selected="false">4. Combat Pods &amp; d12</button>
+        <span id="search-hits" class="ml-auto text-xs text-[var(--muted)] hidden"></span>
+      </nav>
+    </div>
+  </header>
+  <main class="max-w-7xl mx-auto p-4 space-y-4">
+    <section id="tab-overview" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">Tactical Pin Map</h2>
+            <div class="flex gap-1.5">
+              <button id="mode-dm" class="px-2.5 py-1 rounded text-xs font-semibold border pill-active">DM View</button>
+              <button id="mode-player" class="px-2.5 py-1 rounded text-xs font-semibold border border-[var(--border)] bg-[var(--content)]">Player View</button>
+            </div>
+          </div>
+          <svg id="pin-svg" viewBox="0 0 1000 620" class="w-full h-auto rounded-lg border border-[var(--border)] bg-[var(--content)] select-none"></svg>
+          <div id="pin-detail" class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs space-y-1.5"></div>
+        </div>
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="open-heading" class="text-base font-bold"></h2>
+            <button id="toggle-ra" class="text-xs text-[var(--primary)] underline">Hide Read-Aloud</button>
+          </div>
+          <blockquote id="open-ra" class="text-xs italic leading-relaxed p-3 rounded-lg border border-[var(--warning)] bg-[var(--content)]"></blockquote>
+          <ul id="open-bullets" class="space-y-1.5 text-xs list-disc pl-4"></ul>
+        </div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">12-Gang Syndicate Heat Clocks</h2>
+          <button id="reset-clocks" class="px-2.5 py-1 rounded text-xs border border-[var(--border)] bg-[var(--content)]">Reset Clocks</button>
+        </div>
+        <div id="clocks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+    <section id="tab-scenes" class="tab-panel hidden space-y-4">
+      <div id="scenes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="scores-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+    <section id="tab-npcs" class="tab-panel hidden space-y-4">
+      <div id="npcs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div id="props-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+    <section id="tab-combat" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-[var(--primary)] mr-1">DICE:</span>
+            <button data-die="20" class="px-2 py-1 rounded text-xs font-mono border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]">d20</button>
+            <button data-die="12" class="px-2 py-1 rounded text-xs font-mono border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]">d12</button>
+            <button data-die="10" class="px-2 py-1 rounded text-xs font-mono border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]">d10</button>
+            <button data-die="8" class="px-2 py-1 rounded text-xs font-mono border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]">d8</button>
+            <button data-die="6" class="px-2 py-1 rounded text-xs font-mono border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]">d6</button>
+            <button data-die="4" class="px-2 py-1 rounded text-xs font-mono border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]">d4</button>
+            <span id="dice-out" class="text-xs font-mono font-bold text-[var(--warning)] ml-1"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="roll-d12" class="px-3 py-1 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Roll d12 Street</button>
+            <button id="reset-hp" class="px-2.5 py-1 rounded text-xs border border-[var(--border)] bg-[var(--content)]">Reset All Pods</button>
+          </div>
+        </div>
+        <div id="d12-out" class="text-xs font-mono text-[var(--muted)] hidden"></div>
+        <div id="pod-filters" class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--border)]"></div>
+      </div>
+
+      <div id="init-panel" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold">Live Initiative Tracker</h2>
+            <span id="init-round" class="px-2 py-0.5 rounded text-xs font-mono bg-[var(--content)] border border-[var(--border)] text-[var(--warning)]">Round 1</span>
+            <span id="init-pod-label" class="text-xs text-[var(--muted)]"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="init-prev" class="px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--content)]">Prev</button>
+            <button id="init-next" class="px-2.5 py-1 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Next Turn</button>
+            <button id="init-sort" class="px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--content)]">Sort</button>
+            <button id="init-reroll" class="px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--content)]">Roll Enemy Init</button>
+            <button id="init-clear" class="px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--content)]">Clear</button>
+          </div>
+        </div>
+        <div id="init-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
+      </div>
+
+      <div id="pods-grid" class="grid grid-cols-1 gap-4"></div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
+        <h3 class="text-sm font-bold">Session 5 Breathing-Room d12 Street Table</h3>
+        <div id="d12-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const DATA = {"session": 5, "storage_key": "elmer_s5_dm_brief_v3_lvl4", "title": "Gang War: Session 5 DM Command Brief (The Iron Pit & Outer City)", "badge": "SESSION 5 SANDBOX (3-PC | LVL 4 RESTED)", "subtitle": "3 PCs (CEDRIC W/ SYMON) | KNUCKLES 2/6 | FOUNDRY 2/6 | 5 SAFE HAVENS", "party_level": 4, "party_gold": 280, "pcs": [{"name": "Floretta", "full_name": "Floretta Raab", "ac": 13, "ac_note": "", "hp": "27/27 (Lvl 4)", "passives": "Perc 14 / Ins 14 / Inv 14", "st": 18, "dc": "DC 14 / +6", "coins": "7 GP"}, {"name": "Percival", "full_name": "Percival Suelo", "ac": 14, "ac_note": "", "hp": "27/27 (Lvl 4)", "passives": "Perc 13 / Ins 11 / Inv 12", "st": null, "dc": "DC 12 / +4", "coins": "46 GP"}, {"name": "Cedric", "full_name": "Cedric Wyrmwood", "ac": 18, "ac_note": "ASIDE W/ SYMON - TYLER OUT", "hp": "OFF-STAGE (16/25)", "passives": "Perc 13 / Ins 13 / Inv 10", "st": null, "dc": "DC 13 / +5", "coins": "58 GP", "absent": true}, {"name": "Hubert", "full_name": "Hubert \"Hugh\" Cumberdale", "ac": 16, "ac_note": "(BIF Armor)", "hp": "24/24 (Lvl 4)", "passives": "Perc 11 / Ins 13 / Inv 11", "st": null, "dc": "DC 15 / +7", "coins": "5 SP, 2 GP"}], "opening": {"heading": "Opening: [OC-10] The Iron Pit Bell (3-PC Triage)", "read_aloud": "Sawdust and stale ale hang thick over the sunken sand of the Iron Pit. Overhead, fifty Norchapel bruisers bang tin mugs against the iron chain-railings while Pit-Boss Symon hauls Cedric up into his timber booth and posts a Knuckles bruiser at his shoulder. 'You sit right here and watch, wyrm-boy! Three on three, clean sand, and win or lose you and I are having a private word after the bell! House law holds! Drop in the dirt and Sawbones Garrow stitches you up, no corpses on my floor! Beat Barnaby's boys, you walk out with 150 gold and Norchapel truce! Lose... and the house settles the tab out of your hides!' Across the dirt, Barnaby twirls his sparking shock-cane with Cyaelum's braided sash knotted at his waist, grinning up at Cedric in the booth.", "bullets": ["1-Round Pre-Bell Staging Beat (45/78 HP, No Tank!): Let Hugh (Aid +5 HP to all 3) and Floretta (White Ooze 1d8+3 / Healing Word / Potion) buff in the tunnel on their own dime; Percival sets Eldritch Cannon (Protector gives 1d8+2 Temp HP/rd).", "3v3 Triage & Non-Lethal House Law: 0 HP is stabilized knockout by Sawbones Garrow. Symon holds Cedric + 2nd Bruiser in the booth; Barnaby grandstands at Cedric instead of dogpiling 10 HP Hugh on Rd 1.", "Win -> Level 4, 150 GP, Pit Champion's Writ (04a Top, NO Basilisk Gate pass!), Barnaby loot (75 GP, Sash, Whistle), Knuckles 4/6 -> 2/6, Champion Loft rest. Symon still takes Cedric aside afterward.", "Lose (Solo Hugh Rescue) -> Symon takes Cedric aside; Floretta & Percival stripped (gear intact in OC-4 Evidence Cage) & sold to Korvus; solo Hugh (1 GP 2 SP, patched to 15/24 HP) takes Marker (04b Top) + OC-4 tip (Krix-7/Zoran back him up; Stage 1 = 1 Rifleman)."]}, "ticks": [{"id": 0, "label": "Iron Pit", "alert": "DONE [OC-10]: 3-PC crew beat Barnaby! Symon refused to let Barnaby bolt (straining Knuckles/Eyes), took Cedric aside, paid 150 GP + Writ."}, {"id": 1, "label": "Aftermath", "alert": "DONE: +225 GP (150 purse + 75 Barnaby) + Cyaelum's Sash + Whistle. Long Rest in Champion's Loft (Haven #3) -> LEVEL 4! Knuckles 2/6."}, {"id": 2, "label": "Cool Heat", "alert": "DONE: Willem found them after the fight w/ Slag-Spill Closure Memo (04a Bottom) -> Foundry 4/6 -> 2/6 (150 GP bounty pulled; Hugh BIF file)."}, {"id": 3, "label": "Lvl 4 Ops", "alert": "ACTIVE (LVL 4 RESTED): Tumbledown Brett Note [OC-8/9], Runoff Sluices [OC-12], Hell-Hounds [OC-6], or Dwyre & Cyaelum Burial [OC-11]."}], "pins": [{"id": "OC-1", "x": 820, "y": 500, "name": "North Bridgehead Landing", "player_label": "Bridgehead Plaza", "player_desc": "North foot of Wyrm's Crossing, ash plaza and handcart porters.", "dm_desc": "Carrion Crowns corpse-cart quietly lifted David's 8 skulls overnight (unaware Floretta kept 1 pinky bone). Zoran's cellar is nearby."}, {"id": "OC-2", "x": 730, "y": 465, "name": "The Jasmine Kettle [HAVEN #1]", "player_label": "Jasmine Kettle", "player_desc": "Warm Calishite tea-house, neutral bazaar stalls, and bolted cellar beds.", "dm_desc": "SAFE HAVEN #1 (Immediate, 5-8 GP): Master Faris al-Bahr [FARIS HINT ENGINE] Hub. Hugh bobcat tea vignette + Faris coded courier to Elmyra (2 GP)."}, {"id": "OC-3", "x": 690, "y": 230, "name": "Tinkers' Ditch [HAVEN #2]", "player_label": "Tinkers' Ditch", "player_desc": "Terraced munitions workshops now patrolled by Foundry overseers.", "dm_desc": "Annexed by Foundry (weakened). SAFE HAVEN #2 (Immediate, FREE): Zoran's Hidden Gnome Cellar on south edge + Percival tinkering bench & 20 GP scrap."}, {"id": "OC-4", "x": 360, "y": 95, "name": "Whitkeep Lockup [MAP 09]", "player_label": "Whitkeep Yards", "player_desc": "Black-walled Foundry smelters, slag heaps, and armored yards.", "dm_desc": "FOUNDRY 4/6 (150 GP Bounty): LOSE-PATH LOCKUP! Iron Pen, Evidence Cage (100% gear + 140 GP Score 2C chest), Krix-7 east crawlway, Cooling Flume decoy chute."}, {"id": "OC-5", "x": 540, "y": 140, "name": "Stonyeyes Gate (Willem)", "player_label": "Stonyeyes Gate", "player_desc": "Caravan freight road, weigh-house booth, and stockyards.", "dm_desc": "Cured Clerk Willem van der Meer runs the DUAL-PATH Foundry Heat Drop (4/6 -> 2/6): Win Slag-Spill Memo OR Lose Flume Scrub / Azalea Scapegoat File."}, {"id": "OC-6", "x": 845, "y": 325, "name": "Sow's Foot Shrine [MAP 07]", "player_label": "Sow's Foot", "player_desc": "Scorched brick tenements, red banners, and crackling pitch braziers.", "dm_desc": "HELL-HOUNDS 3/6: Oil cart hit in S4; Brother Tadd furious (Pod 3 L4, 1450 XP). Countess Azalea recovering off-stage (blue sparks under locked door). Score 3C (70 GP)."}, {"id": "OC-7", "x": 765, "y": 280, "name": "Charred Church & Cliff Yard", "player_label": "Burned Chapel", "player_desc": "Gutted parish chapel above Cliff Boone's mastiff-guarded wagon yard.", "dm_desc": "Church already looted in S4 (Stopper & Brass Key taken). Cliff Boone safe yard (3 GP SR / 9 GP LR) + 85 GP freight roadblock job."}, {"id": "OC-8", "x": 270, "y": 405, "name": "Tumbledown [HAVEN #4]", "player_label": "Tumbledown Market", "player_desc": "Hillside grave-village, beeswax candle stalls, and bone-curio shops.", "dm_desc": "CARRION CROWNS 3/6: Mother Vessa decodes Brett's Note (15 GP ST 18). SAFE HAVEN #4 (Earned): Candle-Loft unlocks via trade/Score 4C. Burial site for Cyaelum."}, {"id": "OC-9", "x": 350, "y": 500, "name": "Mortuary Cliffs [MAP 10]", "player_label": "Mortuary Cliffs", "player_desc": "Fog-shrouded cliffside crypt arches and iron cemetery gates.", "dm_desc": "Brass Ossuary Key opens Parish Charnel Postern; Silver Stopper chimes 60 ft. Halstead Colt tips patrol gaps & Score 4B (110 GP). Brett's drop-pouch (Score 4A). Do NOT enter CR 14 inner vault."}, {"id": "OC-10", "x": 205, "y": 175, "name": "The Iron Pit [START / MAP 06]", "player_label": "The Iron Pit", "player_desc": "Roaring sunken fighting ring and rough Norchapel taphouses.", "dm_desc": "SESSION 5 START vs. Barnaby (Pod 5A, 1200 XP). SAFE HAVEN #3 (Win): Champion's Loft free 2 nights. Symon's booth holds Dwyre's sister's 120 GP debt-marker (Score 5B)."}, {"id": "OC-11", "x": 110, "y": 255, "name": "Basilisk Gate (Dwyre)", "player_label": "Basilisk Gate", "player_desc": "Twin-tower Lower City wall, iron portcullis, and toll barricades.", "dm_desc": "Cyaelum still hanging here. Gate-Sergeant Dwyre (north bastion) unlocks Cyaelum burial closure + future sally-port if Score 5B burns his sister's marker. No Lower City push in S5."}, {"id": "OC-12", "x": 175, "y": 485, "name": "Runoff Sluices [HAVEN #5 / MAP 08]", "player_label": "River Sluices", "player_desc": "Mossy iron storm-grates dripping runoff into the Chionthar cliffs.", "dm_desc": "SEWER JACKALS 2/6: Bibb Fortin fence (55-65%) & SAFE HAVEN #5 (Earned Dry-Cistern). Grinder Outfall has David's finger-joints & blue lubricant trail (Score 6B). Marker Hard Choice target."}], "clocks": [{"num": 1, "id": "the_gilded_coils", "name": "The Gilded Coils", "turf": "Tier 1 - Upper City", "boss": "Midas (Saburo Arasaka, CR 14/21 Warlock-Lich)", "val": 1, "max": 6}, {"num": 2, "id": "the_black_iron_foundry", "name": "The Black Iron Foundry", "turf": "Tier 1 - Stonyeyes/Whitkeep/Tinkers' Ditch", "boss": "Commander Korvus (Koobus Venter, CR 12 Warmonger)", "val": 2, "max": 6}, {"num": 3, "id": "the_fog_carvers", "name": "The Fog-Carvers", "turf": "Tier 1 - Gray Harbor/Steeps", "boss": "Capt. John Blacksmith (Jack Sparrow, CR 11 Swashbuckler)", "val": 0, "max": 6}, {"num": 4, "id": "the_night_lotus_syndicate", "name": "The Night Lotus Syndicate", "turf": "Tier 2 - Eastway/Brampton", "boss": "Lady Pamela Eisley (Poison Ivy, CR 9 Spores Druid)", "val": 2, "max": 6}, {"num": 5, "id": "the_skinned_knuckles", "name": "The Skinned Knuckles", "turf": "Tier 2 - Basilisk Gate/Norchapel", "boss": "Nelson Dreadclub (Negan, CR 8 Battle Master)", "val": 2, "max": 6}, {"num": 6, "id": "the_carrion_crowns", "name": "The Carrion Crowns", "turf": "Tier 2 - Tumbledown Cemetery", "boss": "Lord Lyrio (DIO, CR 14 Vampire)", "val": 3, "max": 6}, {"num": 7, "id": "the_phantom_masque", "name": "The Phantom Masque", "turf": "Tier 2 - Bloomridge/The Wide", "boss": "The Count Titled Orson the Miserable (Count Olaf, CR 7 Changeling Bard)", "val": 1, "max": 6}, {"num": 8, "id": "the_sewer_jackals", "name": "The Sewer Jackals", "turf": "Tier 3 - Undercity Sewers", "boss": "Jar-rog the Opulent (Jabba the Hutt, CR 9 Aberrant Crime Lord)", "val": 2, "max": 6}, {"num": 9, "id": "the_wyrm_s_eyes", "name": "The Wyrm's Eyes", "turf": "Tier 3 - Wyrm's Crossing Bridge", "boss": "Master Jigson (Jigsaw, CR 6 Trapwright)", "val": 4, "max": 6}, {"num": 10, "id": "the_hell_hounds", "name": "The Hell-Hounds", "turf": "Tier 3 - Sow's Foot/Fiend Ditch", "boss": "Sisters Marilyn & Mandy (Charles Manson, CR 5 Twin Fiend Warlocks) + recovering Countess Azalea (Princess Azula, CR 10)", "val": 3, "max": 6}, {"num": 11, "id": "the_spark_wreckers", "name": "The Spark-Wreckers", "turf": "Tier 4 - Occupied Tinkers' Ditch", "boss": "Annexed by Foundry / Ex-Spark-Wrecker Sympathizers (Zoran & Willem Allied)", "val": 0, "max": 6}, {"num": 12, "id": "the_silent_crows", "name": "The Silent Crows", "turf": "Tier 4 - Twin Songs/Heapside Belfries", "boss": "Duchess Celeste (Cersei Lannister, CR 9 Spymistress)", "val": 3, "max": 6}], "scenes": [{"title": "Willem Dual-Path Foundry Heat Drop (4/6 -> 2/6)", "desc": "Works on BOTH Win & Lose paths! WIN: Willem's Slag-Spill Closure Memo (Prop 05a Bottom) filed by Hugh in BIF armor (DC 13 Deception) OR escort 2 gnome families past Stonyeyes. LOSE (Quiet): 0 dead lockup guards + decoy cloak in OC-4 Cooling Flume -> Willem certifies 'Presumed Drowned'. LOSE (Loud): Plant 1 blue-flame or red cult rag at Whitkeep drain (or Hugh files sabotage report) -> Korvus blames Azalea/Hell-Hounds and pulls bounty."}, {"title": "Lose-Path Breakout [OC-4] & Hard vs. Evil Marker (Solo Hugh Triage)", "desc": "Entry Vectors for Solo Hugh (Cedric held by Symon): (A) Hugh BIF armor bluff at South Pillbox (DC 13 Deception, Adv w/ Willem chit) skips combat completely, (B) Krix-7 guides Hugh through east slag crawlway (Stealth DC 12), (C) Zoran blue smoke diversion (3 rds). Stage 1 cut to 1 Rifleman (200 XP Mod for 1x Lvl 3). Holding Pen + Evidence Cage (100% gear + White Ooze) -> escape via Cooling Flume or crawlway -> Level 4! Symon Marker: HARD = shake down Bibb Fortin [OC-12] for 150 GP (Pod 6 L4 3-PC, 1,000 XP, Jackals 2/6 -> 4/6). EVIL = burn Faris's carts [OC-2] OR turn 2 freed Tinkers' Ditch gnomes over to Korvus in irons."}, {"title": "Master Faris's 7-Nudge Teapot Hint Engine [OC-2]", "desc": "(1) Bounty: 'A paper fire is put out with ink... tall friend wears the fire-marshall's coat' -> Willem/BIF. (2) Breakout: 'Speak to quiet folk who sweep the slag' -> Krix-7/Willem. (3) Brett/Bone: 'Ask the old crow-wife who sells candles, not the vampire' -> Vessa/Halstead. (4) Hell-Hounds: 'Fire without wood eats its keepers' -> short on oil, Cliff Boone, scarred blue-flame rumor. (5) Sluices/David: 'Everything off Wyrm's Crossing collects at river grates' -> Bibb. (6) Cyaelum/Gate: 'One loose hinge hates the locksmith' -> Dwyre/Score 5B. (7) Hugh: Tea + cream saucer for celestial bobcat."}, {"title": "5 Zero-Ambush Safe Havens (Breathing Room)", "desc": "#1 Jasmine Kettle [OC-2] (Immediate, 5-8 GP, Faris Hints) | #2 Zoran's Hidden Cellar [OC-1/3] (Immediate, FREE + Percival tinkering bench) | #3 Symon's Champion's Loft [OC-10] (Win Path, FREE 2 nights) | #4 Mother Vessa's Candle-Loft [OC-8] (Earned w/ Vessa/Halstead, 6 GP or free via 4C) | #5 Bibb's Dry-Cistern Bunkroom [OC-12] (Earned via fence/6A, 5 GP)."}, {"title": "PC Story Paths: Floretta & Percival", "desc": "FLORETTA: White Healing Ooze active companion hums near soul-jars/Night Lotus; 2 GP Faris courier holds Night Lotus 2/6; holds Pinky Bone + Stopper + Brass Ossuary Key for [OC-8/9]; Chime-Beak drops 1 quiet shortcut. PERCIVAL: Ex-Spark-Wrecker hero welcome at Zoran's cellar (bench + 20 GP parts + Azalea recovery rumors); decode Brett's Note at Vessa's; blue-flame hits on [OC-6] fires frighten Arson Initiates (DC 12 WIS)."}, {"title": "PC Story Paths: Cedric (Absent) & Hugh", "desc": "CEDRIC (TYLER OUT): Symon holds Cedric in the booth to watch the Pit, then takes him aside regardless of outcome (resolve next session; Cyaelum burial [OC-11] / Score 5B can wait or run as crew tribute). HUGH: Solo Lose-Path MVP! BIF Armor (+2 Leather) is his double-agent key on Win & Lose paths; drinking Faris's tea instead of gin earns Heroic Inspiration + 1d4 heal bonus from bobcat; Count Orson cameo gifts Prop 04b Bottom (fails on Foundry/Knuckles/Wyrm's Eyes; unlocks Hell-Hound initiates [OC-6], Greedik/Dredgers [OC-12] Sluice Key, or Halstead [OC-9] freebie); [OC-12] reveals David Grey's sheared finger-joints."}], "scores": [{"id": "PIT", "title": "The Iron Pit Main Event [OC-10]", "desc": "Win: Level 4 + 150 GP + Champion Writ (NO gate pass) + Barnaby loot (75 GP, Sash, Whistle) + Knuckles 2/6 + avoids Foundry sale. Lose: Mix A+C breakout."}, {"id": "OC4", "title": "Lose Path: Whitkeep Lockup Rescue [OC-4]", "desc": "Free Floretta & Percival + reclaim 100% gear from Evidence Cage (bonus 140 GP Score 2C pay-chest) -> Level 4!"}, {"id": "HEAT", "title": "Willem Dual-Path Foundry Heat Drop [OC-5]", "desc": "Drop Foundry 4/6 -> 2/6 & pull 150 GP bounty via Win Closure Memo, Lose Cooling-Flume Decoy, or Lose Scapegoat File."}, {"id": "MARK", "title": "Lose Path: Skinned Knuckles Marker (Hard vs. Evil)", "desc": "HARD: Shake down Bibb [OC-12] for 150 GP. EVIL: Burn Faris's carts [OC-2] OR turn 2 freed gnomes over to Korvus. Clears Knuckles 4/6 -> 2/6."}, {"id": "3C", "title": "Hell-Hounds 'Blue Brimstone' Grift / Cliff Roadblock [OC-6/7]", "desc": "Con Brother Tadd's initiates w/ fake blue oil (+70 GP) OR clear roadblock for Cliff Boone (+85 GP). Azalea stays off-stage."}, {"id": "4A", "title": "Decode Brett's Note & Cliff Drop-Pouch [OC-8 -> OC-9]", "desc": "Mother Vessa decodes note (15 GP ST 18); claim Brett's piton pouch (+50 GP, Ossuary Tier 1 Wax Map, Holy Water)."}, {"id": "4B", "title": "Halstead's Dusk Corpse-Cart Ransom [OC-8/9]", "desc": "Bluff or hijack Bonebinder ransom cart (+110 GP minus Halstead 20% cut + Bone-Carved Carrion Pass-Token)."}, {"id": "4C", "title": "Mother Vessa's Stolen Silver Urn [OC-8 -> OC-6]", "desc": "Recover stolen reliquary from Sow's Foot cistern -> +65 GP + free Identify + unlocks Safe Haven #4 (Candle-Loft)."}, {"id": "5B", "title": "Torch Symon's Debt-Box & Bury Cyaelum [OC-10 -> OC-11]", "desc": "Burn Dwyre's sister's 120 GP marker in Symon's booth (+80 GP skim) -> Dwyre lets them lower & bury Cyaelum + future sally-port!"}, {"id": "6A", "title": "Salvage Bibb's Fog-Carver Cask [OC-12]", "desc": "Clear river-shoal Grate-Lurker Ooze -> +90 GP + unlocks Safe Haven #5 (Dry-Cistern) + -40 GP future Lower City sluice voucher."}, {"id": "6B", "title": "Grinder Outfall Recon & David's Core Trail [OC-12]", "desc": "Inspect David's brass finger-joints & blue lubricant trail -> Act III Jar-rog forge recon + Warforged Arc-Capacitor (60 GP / 1st-lvl slot)."}, {"id": "6C", "title": "Outplay Greedik the Bounty Hunter [OC-12]", "desc": "ST 18 con into Sow's Foot or 1-rd shoot-first -> +55 GP + Stamped Outer-Sluice Key."}], "npcs": [{"name": "Master Faris al-Bahr [OC-2]", "faction": "Neutral Calishite (Haven #1)", "archetype": "Uncle Iroh", "notes": "Session 5 Hint Hub (7-Nudge Teapot Menu). Cellar 8 GP (5 GP ST 18); coded courier to Elmyra 2 GP; pours Hugh tea + bobcat cream saucer."}, {"name": "Clerk Willem van der Meer [OC-5]", "faction": "Black Iron Foundry (Inside Ally)", "archetype": "Wikus van de Merwe", "notes": "Cured by Floretta's Ooze in S4. Controls Dual-Path Foundry Heat Drop (4/6 -> 2/6): Slag-Spill Memo, Cooling-Flume Scrub, or Azalea Scapegoat."}, {"name": "Pit-Boss Symon [OC-10]", "faction": "Skinned Knuckles (4/6)", "archetype": "Simon (Walking Dead)", "notes": "Honors Win payout (150 GP + Champion Writ + Champion Loft, NO Basilisk Gate pass) on the barrelhead. On Loss, sells Floretta/Percival to Korvus & deals Hard vs. Evil Marker."}, {"name": "Sapper-Lt. Zoran [OC-3]", "faction": "Ex-Spark-Wreckers (0/6 Allied)", "archetype": "Prince Zuko", "notes": "Runs Safe Haven #2 (FREE cellar + Percival bench + 20 GP parts). Supplies blue smoke-bomb diversion for OC-4 breakout."}, {"name": "Krix-7 ('Kit') [OC-4]", "faction": "Refugee Tinker Ally", "archetype": "Christopher Johnson", "notes": "Cousins freed in S4. Guides Hugh & Cedric through his east slag crawlway hatch (Stealth DC 12) straight into Whitkeep Lockup."}, {"name": "Gate-Sergeant Dwyre [OC-11]", "faction": "Skinned Knuckles Mole", "archetype": "Dwight (Walking Dead)", "notes": "Hates Dreadclub & Barnaby. Burn his sister's 120 GP marker in Symon's booth (Score 5B) -> Cyaelum burial + dawn sally-port for Session 6."}, {"name": "Mother Vessa [OC-8]", "faction": "Carrion Crowns Fence (3/6)", "archetype": "Enya the Hag", "notes": "Decodes Brett's Note (25 GP / 15 GP ST 18). Holy Water 25 GP, Silvered Dagger 85 GP ST 18. Unlocks Safe Haven #4 (Candle-Loft). Never betrays Lyrio."}, {"name": "Halstead Colt [OC-9]", "faction": "Carrion Crowns Turncoat", "archetype": "Hol Horse", "notes": "ST 18 flips him instantly -> [OC-9] patrol schedule (Adv Stealth) + Score 4B ransom cart (20% cut). Flees immediately if combat gets rough."}, {"name": "Bibb Fortin [OC-12]", "faction": "Sewer Jackals (2/6)", "archetype": "Bib Fortuna", "notes": "Fences loot 55% (65% ST 18). Unlocks Safe Haven #5 (Dry-Cistern). Marker Hard Choice shakedown target (150 GP tribute)."}, {"name": "Cliff Boone [OC-7] & Brother Tadd [OC-6]", "faction": "Sow's Foot Ally vs. Hell-Hounds (3/6)", "archetype": "Cliff Booth vs. Tex Watson", "notes": "Cliff offers safe yard (3-9 GP) & 85 GP roadblock job. Tadd runs angry oil-starved Hell-Hounds patrols while Azalea recovers off-stage."}, {"name": "The Count Titled Orson the Miserable", "faction": "Phantom Masque (1/6)", "archetype": "Count Olaf", "notes": "Comic breather! Pops up as 'Chief Mayor Inspector Phineas' repaying Hugh's mustache mastery with Prop 05b Bottom (fails on Foundry/Knuckles/Wyrm's Eyes; unlocks Hell-Hound initiates [OC-6], Greedik/Dredgers [OC-12], or Halstead [OC-9]) + 1 real district rumor."}], "d12_table": [{"n": 1, "title": "Count Orson's Terribly Disguised Gift", "desc": "'Inspector Phineas' repays Hugh's mustache mastery with Prop 05b Bottom (fails on Foundry/Knuckles/Eyes; unlocks Hell-Hound initiates [OC-6], Greedik/Dredgers [OC-12], or Halstead [OC-9]) + 1 district rumor."}, {"n": 2, "title": "Grateful Spark-Wrecker Urchin", "desc": "Drops Smoke Bomb + 15 GP brass parts at Percival's feet + directions to Zoran's Cellar (Safe Haven #2)."}, {"n": 3, "title": "Faris's Roving Tea-Porter", "desc": "Delivers any 1 Nudge from Master Faris's Hint Engine right in the street + +2 HP/Hit Die on next SR."}, {"n": 4, "title": "White Healing Ooze Hums", "desc": "Ken's jar taps 3 gentle beats pointing toward the nearest soul-jar clue, healing herb, or Night Lotus stash."}, {"n": 5, "title": "Norchapel Pit-Bettors", "desc": "Recognize Cedric: Win -> buy ale & toss +35 GP side-bet tips; Lose -> ST 18 cup-hustle nets 25 GP."}, {"n": 6, "title": "Chime-Beak's Rooftop Perch (3/6)", "desc": "Mimics Pit gold or prison bars & chalks a clean alley shortcut skipping travel trouble."}, {"n": 7, "title": "Abandoned Foundry Slag-Cart", "desc": "Broken wheel outside [OC-4/5]: quick grab nets 40 GP copper wire spools + 1 Healer's Kit (0 combat)."}, {"n": 8, "title": "Blue Sparks Under the Tannery Door", "desc": "Hell-Hound initiates whisper 'the blue-fire lady burned two more mattresses coughing' (Azalea foreshadowing)."}, {"n": 9, "title": "Greedik the Cocky Sewer Tracker", "desc": "Waving wet bounty poster (Score 6C): ST 18 cons him into Sow's Foot or 1-rd drop nets 55 GP + Sluice Key."}, {"n": 10, "title": "Hell-Hounds vs. Carrion Crowns Brawl", "desc": "3 Arson Initiates fighting a Bonebinder cart: sneak past, pick a side (+65 GP), or swipe 65 GP lockbox (DC 12 SoH)."}, {"n": 11, "title": "Foundry Patrol Heat Check", "desc": "If Foundry dropped to 2/6 via Willem, they salute Hugh's BIF armor and keep walking! If 4/6, bluff w/ BIF or disguise."}, {"n": 12, "title": "Dusk Tumbledown Funeral Bell", "desc": "Distant brass chime of Pod 4 gives 2-rd warning to duck into a crypt arch (Stealth DC 12) or flash Pass-Token."}], "pods": [{"name": "Pod 5A: Iron Pit Main Event [OC-10 | Map 06] (3-PC)", "budget": "750 XP (High-Mod, 3x Lvl 3 Battered | 3v3 Non-Lethal)", "tactics": "3-PC TRIAGE (Cedric + 2nd Bruiser in booth): 1-rd staging beat (Hugh Aid + White Ooze + Protector Cannon). Barnaby mocks Cedric & avoids dogpiling 10 HP Hugh Rd 1; Smoke at 24 HP. Dial-UP: Symon drops 2nd Bruiser (28 HP) over rail Rd 2 (950 XP High). Brazier shove: DC 13 DEX, 2d6 fire.", "units": [{"name": "\"Grinning\" Barnaby", "cr": "2", "ac": "14", "hp": 48, "init": 3, "count": 1, "actions": "Multiattack 2x Shock-Cane (+5, 1d6+2 + 1d4 light, no Reactions); BA Dirty Footwork (15 ft no OA / DC 13 CON grit); Reac Smoke at 24 HP."}, {"name": "Skinned Knuckles Bruiser", "cr": "1", "ac": "13", "hp": 28, "init": 1, "count": 1, "actions": "Pack Tactics (needs Barnaby adj; 2nd Bruiser guards Cedric in booth). Barbed Bat (+4, 1d8+2 + 1d4 pierce + 5-ft push); BA Knee-Breaker (Rech 5-6, DC 12 STR Prone)."}, {"name": "Wyrm's Eyes Crossbow Lookout", "cr": "1/2", "ac": "13", "hp": 16, "init": 3, "count": 1, "actions": "High-Ground +1d6 first hit. Light Crossbow (+4, 1d8+2); BA Caltrops (1/Enc, DC 12 DEX Speed 0 — spend Rd 1 on Caltrops if party is low)."}]}, {"name": "Pod 2L: Whitkeep Lockup Escape [OC-4 | Map 09] (3-PC)", "budget": "200 XP (Solo Hugh Stage 1) / 850 XP (3-PC Alarm)", "tactics": "3-PC TRIAGE (Solo Hugh): Stage 1 = 1 Rifleman only (200 XP Mod for 1x Lvl 3, holds Turnkey Ring). Hugh BIF bluff (DC 13), Krix-7 crawlway, or Zoran smoke bomb skips combat. Stage 2 alarm only after all 3 reclaim gear (850 XP High); Flume & crawlway stay open.", "units": [{"name": "Foundry Lockup Rifleman", "cr": "1", "ac": "14", "hp": 27, "init": 2, "count": 1, "actions": "Holds Turnkey Ring. Smoky Volley (+2 AC cover >20 ft). Musket (+4, 1d10+2); Bayonet (+3, 1d6+1)."}, {"name": "Ironclad Bounty Sergeant (Alarm)", "cr": "2", "ac": "16", "hp": 44, "init": 1, "count": 1, "actions": "2x Halberd (+5, 10 ft, 1d10+3 & -10 ft Spd) or Pistol (+3, 1d10+1) + Halberd; Grit (+6 Temp HP at 22 HP); BA Mark Bounty."}, {"name": "Foundry Halberdier (Alarm)", "cr": "1", "ac": "16", "hp": 28, "init": 0, "count": 1, "actions": "Halberd (+4, 10 ft, 1d10+2); BA Iron Shove (DC 12 STR push/Prone); Reac Brace Line."}]}, {"name": "Pod 3 (Lvl 4): Hell-Hounds Charred Turf [OC-6 | Map 07] (3-PC)", "budget": "1,000 XP (Moderate, 3x Lvl 4)", "tactics": "3-PC TRIAGE (Torch-Preacher cut): Pitch drums (AC 11, 10 HP): 15-ft blast DC 13 DEX 3d6 fire. Percival blue-flame hit frightens Initiates w/in 20 ft (DC 12 WIS). Dial-UP: add Hyena Torch-Preacher (CR 2, 44 HP) Rd 2 -> 1,450 XP High.", "units": [{"name": "Brother Tadd (Ash-Altar Enforcer)", "cr": "3", "ac": "15", "hp": 58, "init": 2, "count": 1, "actions": "Resist Fire, Cinder Aura (1d6 fire). 2x Scorched Cleaver (+5, 1d8+3 + 1d6 fire) or Pitch-Bomb (Rech 5-6, 3d6 fire); BA Strike Flint."}, {"name": "Arson Initiate", "cr": "1/2", "ac": "12", "hp": 18, "init": 2, "count": 3, "actions": "Pack Cackle, Volatile Sash (NOT fire-resist). Cleaver (+4, 1d6+2) or Oil-Bottle (+4, 1d4+2 + burns sq)."}]}, {"name": "Pod 6 (Lvl 4): Sewer Jackals Sluices [OC-12 | Map 08] (3-PC)", "budget": "1,000 XP (Moderate, 3x Lvl 4)", "tactics": "3-PC TRIAGE (Wererat cut): Canal current 15 ft/rd! Echo-Vault Law: loud blasts draw +1 Dredger on Rd 3. For Bibb cistern guards (no Bossik): swap Bossik for 1x Wererat Scout (CR 2, 44 HP, 450 XP) -> 650 XP Low.", "units": [{"name": "Bossik (Lizardfolk Captain)", "cr": "3", "ac": "15", "hp": 60, "init": 2, "count": 1, "actions": "Swim 30 ft. 2x Claw (+5, 1d8+3) or Harpoon (+5, 1d10+3 + DC 13 STR pull 10 ft into canal) + Claw; BA Dioxis Cloud (Rech 5-6, DC 13 CON Poison)."}, {"name": "Tunnel-Rat Dredger", "cr": "1/2", "ac": "12", "hp": 18, "init": 2, "count": 2, "actions": "Boat-Hook (+4, 10 ft, 1d6+2 + DC 11 DEX slide 5 ft); Sling (+4, 1d4+2)."}, {"name": "Grate-Lurker Ooze", "cr": "1/2", "ac": "9", "hp": 26, "init": -2, "count": 1, "actions": "Translucent (DC 13 Perc auto-spot). Pseudopod (+4, 1d6+2 + 1d6 acid, -10 ft Spd)."}]}, {"name": "Pod 4 (Lvl 4): Carrion Crowns Cliff Patrol [OC-8/9 | Map 10] (3-PC)", "budget": "1,100 XP (Moderate, 3x Lvl 4)", "tactics": "3-PC TRIAGE (-1 Brute, -1 Grave-Hound): West cliff rim drop hazard (DC 13 DEX catch ledge or 3d6 fall). Dial-DOWN: swap Wight for Bonebinder (CR 2, 450 XP, 46 HP) -> 850 XP.", "units": [{"name": "Crypt-Warden Wight", "cr": "3", "ac": "15", "hp": 54, "init": 2, "count": 1, "actions": "Undead Commander. 2x Longsword (+5, 1d8+3 + 1d4 nec), 2x Longbow (+4, 1d8+2), or Life Drain (+5, 1d8+3 nec, DC 13 CON max HP drop)."}, {"name": "Corpse-Cart Brute", "cr": "1", "ac": "12", "hp": 36, "init": -1, "count": 1, "actions": "Undead Fortitude. Coffin-Plank Slam (+5, 2d6+3 + 5-ft cliff push); BA Grapple & Sack (DC 13)."}, {"name": "Grave-Hound Skeleton", "cr": "1/2", "ac": "13", "hp": 22, "init": 2, "count": 2, "actions": "Bludgeoning Vuln, Spd 40 ft. Pack Pursuit (+1d4 & DC 12 STR Prone); Bite (+4, 1d6+2)."}]}, {"name": "Ally Companion: White Healing Ooze (Floretta's Jar)", "budget": "Active Companion (Total Cover in Jar — 3-PC Heal MVP)", "tactics": "Squeezes 1-in cell bars! Hums within 30 ft of soul-jars & Night Lotus stock. Recovers full HP on SR w/ warm milk/tea.", "units": [{"name": "White Healing Ooze", "cr": "Ally", "ac": "12", "hp": 22, "init": 1, "count": 1, "actions": "Soothing Mend (3/Day BA: +1d8+3 HP, stabilizes, ends Poison/burn/slow); Soft-Gel Cushion (1/SR Reac: -1d6+2 bludg/fall)."}]}], "props": [{"title": "04a Top: Iron Pit Champion's Writ (Norchapel Truce)", "trigger": "Iron Pit Win [OC-10]", "body": "Crimson-stained riveted writ signed by Pit-Boss Symon: Cedric cleared, 150 GP purse paid, 2 free nights in Champion's Loft, Skinned Knuckles stand down in Norchapel. EXPLICITLY NOT VALID FOR BASILISK GATE PASSAGE."}, {"title": "04a Bottom: Whitkeep Manifest Ledger (File 114-K)", "trigger": "Willem Heat Drop [OC-5/4]", "body": "BOUNTY CLOSED // PRESUMED DEAD. Cancels 150 GP Rivington bounty on Percival & Floretta (lost to Slag Spill / Cooling Flume). Certified by Clerk W. van der Meer w/ glowing blue smudge."}, {"title": "04b Top: Skinned Knuckles House Marker (Stampable)", "trigger": "Iron Pit Lose [OC-10]", "body": "Simple greasy butcher-paper slip with an empty Clearance Stamp box for the DM to ink-stamp once cleared. Symon tells Hugh & Cedric their Hard (150 GP Bibb shakedown) vs. Evil (burn Faris carts OR return 2 freed gnomes) choices verbally and makes them commit to one before leaving; pit-boy whispers OC-4 tip."}, {"title": "04b Bottom: Count Orson's Terribly Forged VIP Pass", "trigger": "Orson Cameo (Hugh)", "body": "OFFICIAL OUTER CITY VIP PASS (VERY LEGAL) signed by 'Chief Mayor Inspector Phineas' (definitely not Orson) w/ purple mustache seal. Fails on Wyrm's Eyes, Knuckles & Foundry. Unlocks: (1) Hell-Hounds initiates [OC-6] yard/4C cistern (Tadd still spots fake); (2) Greedik & Dredgers [OC-12] free grate + Sluice Key; (3) Halstead Colt [OC-9] laughs & waives 20% cut + timetable!"}]};
+    const RICH_PODS = [
+      {
+        id: "pit5a", short: "Pit 5A (L3)",
+        name: "Pod 5A: The Iron Pit Main Event [OC-10 | Map 06]",
+        budget: "1,200 XP (High, 4x Lvl 3 | Non-Lethal House Law)",
+        tactics: "1-rd tunnel staging beat before bell. 0 HP is non-lethal knockout stabilized by Sawbones Garrow. Barnaby targets Cedric (AC 18) first for crowd theater. Chain-Brazier shove: DC 13 DEX or 2d6 fire + 10-ft hot coals 2 rds. Dial-down: drop Lookout (1,100 XP) or 1 Bruiser (1,000 XP).",
+        units: [
+          {
+            name: "\"Grinning\" Barnaby", cr: "3 (700 XP)", ac: "15 (Brigandine)", hp: 58, speed: "30 ft", init: 3, pp: 13, count: 1,
+            saves: "DEX +5, WIS +3, CHA +5", resist: "Adv vs Frightened (Crucible Swagger)",
+            traits: "Wears Cyaelum's braided sash; targets Cedric first to flex for Norchapel.",
+            actions: "Multiattack: 2x Iron-Capped Shock-Cane (+5, 5 ft, 1d8+3 bludg + 1d4 lightning; target CANNOT take Reactions til start of its next turn, blocking Silvery Barbs).",
+            bonus: "Dirty Footwork: Move 15 ft without OAs, OR kick pit-sand w/in 5 ft (DC 13 CON or Disadv on next attack).",
+            reactions: "Flash-Chalk Smoke Pellet (1/Enc, Trigger: Bloodied at 29 HP or Crit): 15-ft heavy smoke cloud til end of next turn + move 15 ft no OAs.",
+            limited: [{ id: "smoke", label: "Smoke Pellet (1/Enc at 29 HP)", recharge: false }]
+          },
+          {
+            name: "Skinned Knuckles Bruiser", cr: "1 (200 XP)", ac: "13 (Spiked Leather)", hp: 30, speed: "30 ft", init: 1, pp: 10, count: 2,
+            saves: "STR +4, CON +3", resist: "None",
+            traits: "Pack Tactics: Adv on melee attacks when un-incapacitated ally is within 5 ft.",
+            actions: "Barbed-Wire Bat (+4, 5 ft, 1d8+2 bludg + 1d4 pierce + optional 5-ft push toward brazier!).",
+            bonus: "Knee-Breaker Kick (Rech 5-6): Creature w/in 5 ft makes DC 12 STR save or falls Prone.",
+            reactions: "None",
+            limited: [{ id: "kick", label: "Knee-Breaker (Rech 5-6)", recharge: true }]
+          },
+          {
+            name: "Wyrm's Eyes Crossbow Lookout", cr: "1/2 (100 XP)", ac: "13 (Leather)", hp: 18, speed: "30 ft", init: 3, pp: 14, count: 1,
+            saves: "DEX +5", resist: "None",
+            traits: "High-Ground Ambush: +1d6 piercing on first hit from bleachers/cover.",
+            actions: "Light Crossbow (+5, 80/320 ft, 1d8+3 piercing).",
+            bonus: "Hooked Caltrop Toss (1/Enc): 5-ft sq w/in 15 ft (DC 12 DEX or 1 dmg & Speed 0).",
+            reactions: "None",
+            limited: [{ id: "caltrops", label: "Caltrop Toss (1/Enc)", recharge: false }]
+          }
+        ]
+      },
+      {
+        id: "lockup2l", short: "Lockup 2L (L3)",
+        name: "Pod 2L: Whitkeep Bounty Lockup Escape [OC-4 | Map 09]",
+        budget: "400 XP (2-PC Stage 1) -> 1,050 XP (4-PC Alarm)",
+        tactics: "Stage 1: Only 2 Riflemen patrol yard (1 holds Turnkey Ring for Pen & Evidence Cage). Bypass via Hugh BIF bluff (DC 13 Dec), Krix-7 east crawlway (Stealth DC 12), or Zoran smoke diversion. Stage 2 Sergeant + Halberdier arrive ONLY if alarm blows after all 4 grab gear; Cooling Flume & east crawlway stay open.",
+        units: [
+          {
+            name: "Foundry Lockup Rifleman", cr: "1 (200 XP)", ac: "14 (Brigandine)", hp: 27, speed: "30 ft", init: 2, pp: 13, count: 2,
+            saves: "DEX +4", resist: "None",
+            traits: "Smoky Volley: BA reload; blackpowder smoke gives +2 AC Half Cover vs attacks >20 ft until moved. #1 holds Turnkey Ring.",
+            actions: "Foundry Musket (+4, 40/120 ft, 1d10+2 pierce) OR Bayonet (+3, 5 ft, 1d6+1 pierce).",
+            bonus: "Reload Musket (triggers Smoky Volley).",
+            reactions: "None",
+            limited: []
+          },
+          {
+            name: "Ironclad Bounty Sergeant (Alarm)", cr: "2 (450 XP)", ac: "16 (Chain Mail)", hp: 52, speed: "30 ft", init: 1, pp: 13, count: 1,
+            saves: "STR +5, CON +4, WIS +3", resist: "None",
+            traits: "Ironclad Grit (1/Enc at 26 HP): Gains +8 Temp HP & moves 15 ft without OAs.",
+            actions: "Multiattack: 2x Foundry Halberd (+5, 10 ft, 1d10+3 slash & -10 ft Speed) OR 1x Flintlock Pistol (+3, 30/90, 1d10+1) + 1x Halberd.",
+            bonus: "Mark the Bounty: Next Foundry attack vs visible target w/in 60 ft has Advantage.",
+            reactions: "None",
+            limited: [{ id: "grit", label: "Ironclad Grit (+8 THP at 26 HP)", recharge: false }]
+          },
+          {
+            name: "Foundry Iron-Shield Halberdier (Alarm)", cr: "1 (200 XP)", ac: "16 (Scale & Shield)", hp: 32, speed: "30 ft", init: 0, pp: 11, count: 1,
+            saves: "STR +4", resist: "None",
+            traits: "Lockdown Reach: Holds narrow gates/bridges.",
+            actions: "Foundry Halberd (+4, 10 ft, 1d10+2 slashing).",
+            bonus: "Iron Shove: DC 12 STR save or pushed 5 ft & Prone.",
+            reactions: "Brace the Line: Free Halberd strike when enemy enters 10-ft reach.",
+            limited: []
+          }
+        ]
+      },
+      {
+        id: "hell3", short: "Hell-Hounds (L4)",
+        name: "Pod 3 (Lvl 4): Hell-Hounds on Charred Turf [OC-6 | Map 07]",
+        budget: "1,450 XP (Moderate, 4x Lvl 4)",
+        tactics: "Interactive Pitch-Drums (AC 11, 10 HP): fire hit triggers 15-ft blast (DC 13 DEX, 3d6 fire). Percival blue-flame hit turns yellow oil fire electric blue -> Initiates w/in 20 ft make DC 12 WIS or Frightened 1 rd! Dial-down: drop Preacher (1,000 XP Low). Azalea stays off-stage recovering.",
+        units: [
+          {
+            name: "Brother Tadd (Ash-Altar Enforcer)", cr: "3 (700 XP)", ac: "15 (Iron Apron)", hp: 65, speed: "30 ft", init: 3, pp: 11, count: 1,
+            saves: "DEX +5, CON +4, CHA +5", resist: "Fire; Immune Frightened",
+            traits: "Dead-Eyed Drawl (Immune Frightened). Cinder Aura: Melee hits from w/in 5 ft spray 1d6 fire while Tadd stands near flames/Altar.",
+            actions: "Multiattack: 2x Scorched Cleaver (+5, 5 ft, 1d8+3 slash + 1d6 fire) OR 1x Cleaver + 1x Pitch-Bomb (Rech 5-6: 30 ft, 10-ft rad DC 13 DEX, 3d6 fire half + ground burns 3 rds 1d6).",
+            bonus: "Strike the Flint: Ignite oil puddle/barrel w/in 20 ft OR urge 1 Initiate w/in 30 ft to move 15 ft & attack.",
+            reactions: "None",
+            limited: [{ id: "pitch", label: "Pitch-Bomb (Rech 5-6)", recharge: true }]
+          },
+          {
+            name: "Hyena-Masked Torch-Preacher", cr: "2 (450 XP)", ac: "14 (Charred Leather)", hp: 44, speed: "30 ft", init: 2, pp: 10, count: 1,
+            saves: "WIS +2, CHA +5", resist: "Fire",
+            traits: "Fanatic's Cackle: Adv vs Frightened; Hell-Hound allies w/in 20 ft add +2 dmg to melee hits.",
+            actions: "Multiattack: 2x Searing Brand (+4, 1d6+2 bludg + 1d6 fire) OR 1x Hellish Spark (+5, 60 ft, 2d6 fire) + 1x Brand. Spell (1/Day): Command (DC 13 WIS).",
+            bonus: "None",
+            reactions: "Hellish Rebuke (1/Day): When damaged w/in 60 ft, DC 13 DEX or 2d10 fire (half on save).",
+            limited: [
+              { id: "cmd", label: "Command (1/Day)", recharge: false },
+              { id: "rebuke", label: "Hellish Rebuke (1/Day)", recharge: false }
+            ]
+          },
+          {
+            name: "Arson Initiate", cr: "1/2 (100 XP)", ac: "12 (Oil Rags)", hp: 18, speed: "30 ft", init: 2, pp: 10, count: 3,
+            saves: "DEX +2", resist: "NOT Fire-Resistant!",
+            traits: "Pack Cackle (Pack Tactics). Volatile Oil-Sash: 5+ fire dmg in 1 hit ignites sash (1d4 fire/turn til Action roll).",
+            actions: "Jagged Cleaver (+4, 5 ft, 1d6+2 slash) OR Lit Oil-Bottle (+4, 20/40 ft, 1d4+2 fire + ignites 5-ft sq 2 rds 1d6).",
+            bonus: "None",
+            reactions: "None",
+            limited: []
+          }
+        ]
+      },
+      {
+        id: "sluice6", short: "Sluices (L4)",
+        name: "Pod 6 (Lvl 4): Sewer Jackals Sluice Skirmish [OC-12 | Map 08]",
+        budget: "1,450 XP (Moderate, 4x Lvl 4)",
+        tactics: "Runoff Canal current pushes creatures 15 ft/rd south! Echo-Vault Law: loud Eldritch Cannon blasts draw +1 Dredger on Rd 3. Dial-down: drop Bossik (750 XP) for Bibb cistern guards / Marker shakedown lite, or solo Greedik (HP 24, Crossbow +4 1d8+2).",
+        units: [
+          {
+            name: "Bossik (Lizardfolk Salvage Captain)", cr: "3 (700 XP)", ac: "15 (Scales & Oilskin)", hp: 68, speed: "30 ft, swim 30 ft", init: 3, pp: 14, count: 1,
+            saves: "STR +5, DEX +5, CON +5", resist: "Immune own Dioxis; Hold Breath 15 min",
+            traits: "Sluice-Stalker: Ignores wet stone/water Difficult Terrain.",
+            actions: "Multiattack: 2x Jagged Claw (+5, 5 ft, 1d8+3 slash) OR 1x Hooked Harpoon-Crossbow (+5, 40/120 ft, 1d10+3 pierce + DC 13 STR or pulled 10 ft into canal) + 1x Claw.",
+            bonus: "Dioxis Smoke-Vent (Rech 5-6): 10-ft toxic green cloud on self (DC 13 CON or Poisoned til end of next turn).",
+            reactions: "None",
+            limited: [{ id: "dioxis", label: "Dioxis Vent (Rech 5-6)", recharge: true }]
+          },
+          {
+            name: "Wererat Sluice-Scout", cr: "2 (450 XP)", ac: "14 (Oiled Leather)", hp: 44, speed: "30 ft, swim 20 ft", init: 3, pp: 14, count: 1,
+            saves: "DEX +5, WIS +2", resist: "Silver/Magic Sensitivity (+1d4 dmg & blocks Scurry 1 rd; no blanket immunity)",
+            traits: "Shapechanger (Humanoid/Hybrid/Giant Rat); Darkvision 60 ft.",
+            actions: "Multiattack: 2x Shortsword/Hand Crossbow (+5, 1d6+3) OR Hybrid Infected Bite (+5, 1d4+3 + DC 11 CON Poisoned 1 rd) + Sword.",
+            bonus: "Scurry / Shift: Disengage or Hide in dim light/drains, OR shift form.",
+            reactions: "None",
+            limited: []
+          },
+          {
+            name: "Tunnel-Rat Dredger", cr: "1/2 (100 XP)", ac: "12 (Oilskin)", hp: 18, speed: "30 ft", init: 2, pp: 11, count: 2,
+            saves: "DEX +2", resist: "None",
+            traits: "Catwalk Balance: Ignores Difficult Terrain from slick stone/runoff.",
+            actions: "Rusty Boat-Hook (+4, 10 ft, 1d6+2 pierce + DC 11 DEX slide 5 ft into canal) OR Sling (+4, 30/120, 1d4+2).",
+            bonus: "None",
+            reactions: "None",
+            limited: []
+          },
+          {
+            name: "Grate-Lurker Ooze", cr: "1/2 (100 XP)", ac: "9", hp: 26, speed: "15 ft, swim 20 ft", init: -2, pp: 8, count: 1,
+            saves: "CON +2", resist: "Resist Acid/Bludg; Immune Prone/Frightened/Charmed",
+            traits: "Amorphous (1-in grates). Translucent in Runoff (DC 13 Perc, auto-spotted by Floretta 14 & Percival 13).",
+            actions: "Caustic Pseudopod (+4, 5 ft, 1d6+2 bludg + 1d6 acid, -10 ft Speed til next turn).",
+            bonus: "None",
+            reactions: "None",
+            limited: []
+          }
+        ]
+      },
+      {
+        id: "tumble4", short: "Tumbledown (L4)",
+        name: "Pod 4 (Lvl 4): Carrion Crowns Cliff Patrol [OC-8/9 | Map 10]",
+        budget: "1,400 XP (Moderate, 4x Lvl 4)",
+        tactics: "West Cliff Fog Abyss: shoved over west rim -> DC 13 DEX catch ledge or 3d6 fall onto lower fog shelf. Undead immune to Hold Person. Swap Wight for Bonebinder Collector (CR 2, HP 45, Necrotic Bolt +5 1d10+3, Bell Cone 2d8) -> 1,150 XP.",
+        units: [
+          {
+            name: "Crypt-Warden Wight", cr: "3 (700 XP)", ac: "15 (Grave-Plate)", hp: 58, speed: "30 ft", init: 2, pp: 13, count: 1,
+            saves: "CON +4, WIS +3", resist: "Resist Necrotic; Immune Poison",
+            traits: "Undead Commander: Undead allies w/in 30 ft have Adv vs Frightened/Turned. Sunlight Sensitivity (fine in fog).",
+            actions: "Multiattack: 2x Grave-Iron Longsword (+5, 1d8+3 slash + 1d4 nec), 2x Longbow (+4, 150/600, 1d8+2), OR 1x Life Drain (+5, 1d8+3 nec + DC 13 CON max HP drop) + 1x Sword.",
+            bonus: "None",
+            reactions: "None",
+            limited: []
+          },
+          {
+            name: "Corpse-Cart Brute", cr: "1 (200 XP)", ac: "12 (Tarred Shroud)", hp: 39, speed: "25 ft", init: -1, pp: 9, count: 2,
+            saves: "CON +4", resist: "Immune Poison",
+            traits: "Undead Fortitude: At 0 HP, CON save (DC 5 + dmg) -> 1 HP unless Radiant or Crit.",
+            actions: "Coffin-Plank Slam (+5, 5 ft, 2d6+3 bludg + 5-ft push toward cliff/grave!).",
+            bonus: "Grapple & Sack: After Slam hit, DC 13 STR/DEX or Grappled (escape DC 13).",
+            reactions: "None",
+            limited: []
+          },
+          {
+            name: "Grave-Hound Skeleton", cr: "1/2 (100 XP)", ac: "13 (Ribbing)", hp: 22, speed: "40 ft", init: 3, pp: 10, count: 3,
+            saves: "DEX +3", resist: "VULN Bludgeoning; Immune Poison",
+            traits: "Pack Pursuit: After moving 15+ ft straight, Bite adds +1d4 & DC 12 STR or Prone.",
+            actions: "Bone-Snapping Bite (+4, 5 ft, 1d6+2 pierce). [Swap for Score 4B Skeleton Guard: Shortsword/Shortbow +4, 1d6+2.]",
+            bonus: "None",
+            reactions: "None",
+            limited: []
+          }
+        ]
+      },
+      {
+        id: "gate5b", short: "Gate 5B (L4)",
+        name: "Pod 5B (Lvl 4): Norchapel / Basilisk Gate Skirmish [OC-11]",
+        budget: "1,450 XP (Moderate, 4x Lvl 4)",
+        tactics: "Backup pod ONLY if they pick a fight at Basilisk Gate instead of using Gate-Sergeant Dwyre (Score 5B). Dial-down: 2 Bruisers + 1 Lookout (500 XP street shakedown).",
+        units: [
+          {
+            name: "Iron Pit Champion", cr: "2 (450 XP)", ac: "15 (Bracers)", hp: 52, speed: "30 ft", init: 2, pp: 11, count: 1,
+            saves: "STR +5, CON +4", resist: "None",
+            traits: "Crowd-Pleaser (1/Turn): Gains +5 Temp HP whenever it hits while spectators cheer.",
+            actions: "Multiattack: 2x Barbed Iron Knuckles (+5, 5 ft, 1d8+3 bludg).",
+            bonus: "Pit-Hook Grapple: DC 13 STR or Grappled & dragged 5 ft.",
+            reactions: "None",
+            limited: []
+          },
+          {
+            name: "Skinned Knuckles Bruiser", cr: "1 (200 XP)", ac: "13", hp: 30, speed: "30 ft", init: 1, pp: 10, count: 4,
+            saves: "STR +4, CON +3", resist: "None",
+            traits: "Pack Tactics.",
+            actions: "Barbed-Wire Bat (+4, 1d8+2 + 1d4 pierce + 5-ft push).",
+            bonus: "Knee-Breaker Kick (Rech 5-6, DC 12 STR Prone).",
+            reactions: "None",
+            limited: [{ id: "kick5b", label: "Knee-Breaker (Rech 5-6)", recharge: true }]
+          },
+          {
+            name: "Wyrm's Eyes Lookout", cr: "1/2 (100 XP)", ac: "13", hp: 18, speed: "30 ft", init: 3, pp: 14, count: 2,
+            saves: "DEX +5", resist: "None",
+            traits: "High-Ground Ambush (+1d6 first hit).",
+            actions: "Light Crossbow (+5, 1d8+3).",
+            bonus: "Hooked Caltrops (1/Enc, DC 12 DEX Speed 0).",
+            reactions: "None",
+            limited: [{ id: "cal5b", label: "Caltrops (1/Enc)", recharge: false }]
+          }
+        ]
+      },
+      {
+        id: "foundry2", short: "Foundry 2 (L4)",
+        name: "Pod 2 (Lvl 4): Black Iron Foundry Heavy Patrol [OC-4/5]",
+        budget: "1,450 XP (Moderate, 4x Lvl 4)",
+        tactics: "Only triggers if Foundry stays 4/6 and they start shooting (if Willem dropped heat to 2/6, patrols salute Hugh's BIF armor!). Firing-line tactics: Halberdiers lock choke points while Sergeant marks & Riflemen shoot from smoke.",
+        units: [
+          {
+            name: "Ironclad Bounty Sergeant", cr: "2 (450 XP)", ac: "16 (Chain)", hp: 52, speed: "30 ft", init: 1, pp: 13, count: 1,
+            saves: "STR +5, CON +4, WIS +3", resist: "None",
+            traits: "Ironclad Grit (1/Enc at 26 HP): +8 Temp HP & 15 ft move no OAs.",
+            actions: "2x Halberd (+5, 10 ft, 1d10+3 & -10 ft Spd) OR Pistol (+3, 1d10+1) + Halberd.",
+            bonus: "Mark the Bounty (Adv on next Foundry attack w/in 60 ft).",
+            reactions: "None",
+            limited: [{ id: "grit2", label: "Ironclad Grit (+8 THP at 26 HP)", recharge: false }]
+          },
+          {
+            name: "Foundry Rifleman", cr: "1 (200 XP)", ac: "14", hp: 27, speed: "30 ft", init: 2, pp: 13, count: 3,
+            saves: "DEX +4", resist: "None",
+            traits: "Smoky Volley (+2 AC cover >20 ft after firing).",
+            actions: "Foundry Musket (+4, 40/120, 1d10+2) OR Bayonet (+3, 1d6+1).",
+            bonus: "Reload.",
+            reactions: "None",
+            limited: []
+          },
+          {
+            name: "Foundry Iron-Shield Halberdier", cr: "1 (200 XP)", ac: "16", hp: 32, speed: "30 ft", init: 0, pp: 11, count: 2,
+            saves: "STR +4", resist: "None",
+            traits: "Chokepoint guard.",
+            actions: "Foundry Halberd (+4, 10 ft, 1d10+2).",
+            bonus: "Iron Shove (DC 12 STR push 5 ft & Prone).",
+            reactions: "Brace the Line (strike entering 10 ft).",
+            limited: []
+          }
+        ]
+      },
+      {
+        id: "ooze", short: "White Ooze",
+        name: "Ally Companion: The White Healing Ooze (Floretta's Jar)",
+        budget: "Active Companion (Total Cover in Jar)",
+        tactics: "Acts on Floretta's turn. Squeezes 1-in iron bars (can slip into Whitkeep Holding Pen!). Hums within 30 ft of Night Lotus stock & Carrion Crowns soul-jars. Full HP on SR w/ warm milk/tea.",
+        units: [
+          {
+            name: "The White Healing Ooze", cr: "Ally", ac: "12 (Elastic Gel)", hp: 22, speed: "15 ft, climb 15 ft", init: 1, pp: 11, count: 1,
+            saves: "CON +3, CHA +2", resist: "Resist Acid/Bludg/Poison; Immune Prone/Charmed/Frightened",
+            traits: "Jar Sanctuary (Total Cover in pack/jar). Amorphous (3 lbs, 1-in cracks).",
+            actions: "Alchemical Purge (1/SR): Absorbs acid/toxin/blue-flame burn w/in 5 ft.",
+            bonus: "Soothing Mend (3/Day, directed by bearer/adj PC): Heals 1d8+3 HP, stabilizes 0 HP, ends Poison/burn/slow.",
+            reactions: "Soft-Gel Cushion (1/SR): Reduces bludgeoning/fall dmg to bearer by 1d6+2.",
+            limited: [
+              { id: "mend1", label: "Mend #1", recharge: false },
+              { id: "mend2", label: "Mend #2", recharge: false },
+              { id: "mend3", label: "Mend #3", recharge: false },
+              { id: "purge", label: "Purge (1/SR)", recharge: false },
+              { id: "cush", label: "Cushion (1/SR)", recharge: false }
+            ]
+          }
+        ]
+      }
+    ];
+    DATA.pods = RICH_PODS;
+    const CONDITIONS = ["Prone", "Grappled", "Poisoned", "Frightened", "Paralyzed", "No React", "Conc", "Marked"];
+
+    const state = {
+      tick: 3,
+      gold: DATA.party_gold,
+      mapMode: "dm",
+      selectedPin: (DATA.pins[0] && DATA.pins[0].id) || null,
+      query: "",
+      clocks: DATA.clocks.map(c => ({ ...c })),
+      doneScores: new Set(),
+      unitHP: {},
+      unitTHP: {},
+      unitConds: {},
+      unitUsed: {},
+      activePodFilter: "pit5a",
+      initEntries: [],
+      initRound: 1,
+      initTurn: 0,
+      initPodName: ""
+    };
+
+    function initPodKeys(pi) {
+      const pod = DATA.pods[pi];
+      if (!pod) return;
+      (pod.units || []).forEach((u, ui) => {
+        const cnt = u.count || 1;
+        for (let i = 1; i <= cnt; i++) {
+          const k = `p${pi}_u${ui}_${i}`;
+          state.unitHP[k] = u.hp || 10;
+          state.unitTHP[k] = 0;
+          state.unitConds[k] = [];
+          (u.limited || []).forEach(lim => {
+            state.unitUsed[`${k}_${lim.id}`] = false;
+          });
+        }
+      });
+    }
+
+    function initHP() {
+      state.unitHP = {};
+      state.unitTHP = {};
+      state.unitConds = {};
+      state.unitUsed = {};
+      DATA.pods.forEach((_, pi) => initPodKeys(pi));
+    }
+    initHP();
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(DATA.storage_key, JSON.stringify({
+          tick: state.tick,
+          gold: state.gold,
+          clocks: state.clocks.map(c => ({ id: c.id, val: c.val })),
+          doneScores: Array.from(state.doneScores),
+          unitHP: state.unitHP,
+          unitTHP: state.unitTHP,
+          unitConds: state.unitConds,
+          unitUsed: state.unitUsed,
+          activePodFilter: state.activePodFilter,
+          initEntries: state.initEntries,
+          initRound: state.initRound,
+          initTurn: state.initTurn,
+          initPodName: state.initPodName
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DATA.storage_key);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (typeof s.tick === "number") state.tick = s.tick;
+        if (typeof s.gold === "number") state.gold = s.gold;
+        if (Array.isArray(s.clocks)) {
+          s.clocks.forEach(sc => {
+            const hit = state.clocks.find(x => x.id === sc.id);
+            if (hit && typeof sc.val === "number") hit.val = sc.val;
+          });
+        }
+        if (Array.isArray(s.doneScores)) state.doneScores = new Set(s.doneScores);
+        if (s.unitHP && typeof s.unitHP === "object") Object.assign(state.unitHP, s.unitHP);
+        if (s.unitTHP && typeof s.unitTHP === "object") Object.assign(state.unitTHP, s.unitTHP);
+        if (s.unitConds && typeof s.unitConds === "object") Object.assign(state.unitConds, s.unitConds);
+        if (s.unitUsed && typeof s.unitUsed === "object") Object.assign(state.unitUsed, s.unitUsed);
+        if (typeof s.activePodFilter === "string") state.activePodFilter = s.activePodFilter;
+        if (Array.isArray(s.initEntries)) state.initEntries = s.initEntries;
+        if (typeof s.initRound === "number") state.initRound = s.initRound;
+        if (typeof s.initTurn === "number") state.initTurn = s.initTurn;
+        if (typeof s.initPodName === "string") state.initPodName = s.initPodName;
+      } catch (e) {}
+    }
+
+    function renderHeader() {
+      document.getElementById("hdr-badge").textContent = DATA.badge;
+      document.getElementById("hdr-sub").textContent = `${DATA.subtitle} | Lvl ${DATA.party_level}`;
+      document.getElementById("hdr-title").textContent = DATA.title;
+      document.getElementById("gold-val").textContent = `${state.gold} GP`;
+
+      const tb = document.getElementById("tick-bar");
+      tb.innerHTML = DATA.ticks.map(t => `
+        <button data-tick="${t.id}" class="px-2 py-0.5 rounded border border-[var(--border)] ${state.tick === t.id ? 'pill-active font-bold' : ''}">${esc(t.label)}</button>
+      `).join("");
+      tb.querySelectorAll("[data-tick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.tick = Number(btn.dataset.tick);
+          renderHeader();
+          saveState();
+        });
+      });
+
+      const activeTick = DATA.ticks.find(t => t.id === state.tick) || DATA.ticks[0] || { label: "Start", alert: "" };
+      document.getElementById("tick-banner").innerHTML = `<strong>${esc(activeTick.label)}:</strong> ${esc(activeTick.alert)}`;
+
+      document.getElementById("party-strip").innerHTML = DATA.pcs.map(pc => `
+        <div class="${pc.absent ? 'opacity-60' : ''}">
+          <strong>${esc(pc.name)}${pc.absent ? ' [OUT]' : ''}:</strong>
+          <span class="text-[var(--muted)]">AC ${esc(pc.ac)}${pc.ac_note ? ' (' + esc(pc.ac_note) + ')' : ''}, HP ${esc(pc.hp)}, ${esc(pc.passives)}${pc.st ? ', ST ' + esc(pc.st) : ''}, ${esc(pc.dc)} (${esc(pc.coins)})</span>
+        </div>
+      `).join("");
+    }
+
+    function renderOverview() {
+      document.getElementById("open-heading").textContent = DATA.opening.heading || "Opening Scene";
+      document.getElementById("open-ra").textContent = DATA.opening.read_aloud || "";
+      document.getElementById("open-bullets").innerHTML = (DATA.opening.bullets || []).map(b => `<li>${esc(b)}</li>`).join("");
+
+      const svg = document.getElementById("pin-svg");
+      const pins = DATA.pins || [];
+      if (!pins.length) {
+        svg.innerHTML = `<text x="500" y="310" text-anchor="middle" fill="var(--muted)" font-size="14">No tactical map pins configured in spec.</text>`;
+        document.getElementById("pin-detail").textContent = "Add pins[] to spec JSON to populate interactive map coordinates.";
+      } else {
+        svg.innerHTML = pins.map(p => {
+          const sel = p.id === state.selectedPin;
+          const label = state.mapMode === "player" ? (p.player_label || p.id) : `${p.id}: ${p.name}`;
+          return `
+            <g data-pin="${esc(p.id)}" class="cursor-pointer">
+              <circle cx="${Number(p.x || 500)}" cy="${Number(p.y || 310)}" r="${sel ? 16 : 12}" fill="${sel ? 'var(--primary)' : 'var(--card)'}" stroke="var(--primary)" stroke-width="2.5" />
+              <text x="${Number(p.x || 500)}" y="${Number(p.y || 310) + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="${sel ? 'var(--primary-fg)' : 'var(--foreground)'}">${esc(p.id)}</text>
+              <text x="${Number(p.x || 500)}" y="${Number(p.y || 310) + 28}" text-anchor="middle" font-size="11" fill="var(--foreground)">${esc(label)}</text>
+            </g>
+          `;
+        }).join("");
+        svg.querySelectorAll("[data-pin]").forEach(g => {
+          g.addEventListener("click", () => {
+            state.selectedPin = g.dataset.pin;
+            renderOverview();
+          });
+        });
+        const cur = pins.find(p => p.id === state.selectedPin) || pins[0];
+        document.getElementById("pin-detail").innerHTML = state.mapMode === "player"
+          ? `<div class="font-bold text-sm">${esc(cur.id)} - ${esc(cur.player_label || cur.name)}</div><p class="text-[var(--muted)]">${esc(cur.player_desc || "Known district landmark.")}</p>`
+          : `<div class="font-bold text-sm">${esc(cur.id)} - ${esc(cur.name)}</div><p>${esc(cur.dm_desc || "")}</p>`;
+      }
+
+      const cg = document.getElementById("clocks-grid");
+      cg.innerHTML = state.clocks.map(c => {
+        const pips = Array.from({ length: c.max || 6 }, (_, idx) => {
+          const filled = idx < c.val;
+          const cls = !filled ? "" : (c.val >= 4 ? "filled" : (c.val >= 2 ? "warn" : "cool"));
+          return `<button data-cid="${esc(c.id)}" data-pip="${idx + 1}" class="clock-pip ${cls}" title="Set clock"></button>`;
+        }).join("");
+        return `
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold">${esc(c.num)}. ${esc(c.name)}</span>
+              <span class="font-mono">${c.val}/${c.max || 6}</span>
+            </div>
+            <div class="text-[var(--muted)]">${esc(c.boss)}${c.turf ? ' | ' + esc(c.turf) : ''}</div>
+            <div class="flex items-center gap-1.5 pt-1">${pips}</div>
+          </div>
+        `;
+      }).join("");
+      cg.querySelectorAll("[data-cid]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const hit = state.clocks.find(x => x.id === btn.dataset.cid);
+          const pip = Number(btn.dataset.pip);
+          if (hit) hit.val = hit.val === pip ? pip - 1 : pip;
+          renderOverview();
+          saveState();
+        });
+      });
+    }
+
+    function renderFilterable() {
+      const q = state.query.toLowerCase();
+      const scenes = (DATA.scenes || []).filter(s => !q || JSON.stringify(s).toLowerCase().includes(q));
+      const scores = (DATA.scores || []).filter(s => !q || JSON.stringify(s).toLowerCase().includes(q));
+      const npcs = (DATA.npcs || []).filter(n => !q || JSON.stringify(n).toLowerCase().includes(q));
+      const props = (DATA.props || []).filter(pr => !q || JSON.stringify(pr).toLowerCase().includes(q));
+
+      document.getElementById("scenes-grid").innerHTML = scenes.map(s => `
+        <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-1.5 text-xs">
+          <div class="font-bold text-sm">${esc(s.title)}</div>
+          <p class="text-[var(--muted)] leading-relaxed">${esc(s.desc || "")}</p>
+        </div>
+      `).join("");
+
+      const sg = document.getElementById("scores-grid");
+      sg.innerHTML = scores.map(s => {
+        const done = state.doneScores.has(s.id);
+        return `
+          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-1.5 text-xs ${done ? 'opacity-60' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm">${esc(s.id)}: ${esc(s.title)}</span>
+              <input type="checkbox" data-score="${esc(s.id)}" ${done ? 'checked' : ''} />
+            </div>
+            <p class="text-[var(--muted)] leading-relaxed">${esc(s.desc || "")}</p>
+          </div>
+        `;
+      }).join("");
+      sg.querySelectorAll("[data-score]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          if (cb.checked) state.doneScores.add(cb.dataset.score);
+          else state.doneScores.delete(cb.dataset.score);
+          renderFilterable();
+          saveState();
+        });
+      });
+
+      document.getElementById("npcs-grid").innerHTML = npcs.map(n => `
+        <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-1 text-xs">
+          <div class="font-bold text-sm">${esc(n.name)}</div>
+          <div class="text-[var(--primary)] font-semibold">${esc(n.faction || "")}${n.archetype ? ' | ' + esc(n.archetype) : ''}</div>
+          <p class="text-[var(--muted)] leading-relaxed">${esc(n.notes || "")}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("props-grid").innerHTML = props.map(pr => `
+        <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">${esc(pr.title)}</span>
+            <span class="font-mono text-[var(--warning)]">${esc(pr.trigger || "")}</span>
+          </div>
+          <p class="italic text-[var(--muted)] leading-relaxed">${esc(pr.body || "")}</p>
+        </div>
+      `).join("");
+
+      const hitsEl = document.getElementById("search-hits");
+      if (q) {
+        hitsEl.textContent = `Matches: ${scenes.length} scenes, ${scores.length} scores, ${npcs.length} NPCs`;
+        hitsEl.classList.remove("hidden");
+      } else {
+        hitsEl.classList.add("hidden");
+      }
+    }
+
+    function applyDamageOrHeal(key, maxHp, delta) {
+      let cur = state.unitHP[key] != null ? state.unitHP[key] : maxHp;
+      let thp = state.unitTHP[key] || 0;
+      if (delta < 0) {
+        let dmg = -delta;
+        if (thp > 0) {
+          const absorbed = Math.min(thp, dmg);
+          thp -= absorbed;
+          dmg -= absorbed;
+        }
+        cur = Math.max(0, cur - dmg);
+      } else {
+        cur = Math.min(maxHp, cur + delta);
+      }
+      state.unitHP[key] = cur;
+      state.unitTHP[key] = thp;
+    }
+
+    function loadPodIntoInit(pi) {
+      const pod = DATA.pods[pi];
+      if (!pod) return;
+      const entries = (DATA.pcs || []).filter(pc => !pc.absent).map((pc, idx) => {
+        const parts = String(pc.hp || "20/20").split("/");
+        return {
+          id: `pc_${idx}`,
+          kind: "pc",
+          name: pc.name,
+          ac: pc.ac,
+          init: 10,
+          initMod: 0,
+          hp: Number(parts[0]) || 10,
+          maxHp: Number(parts[1]) || 20
+        };
+      });
+      (pod.units || []).forEach((u, ui) => {
+        const cnt = u.count || 1;
+        for (let i = 1; i <= cnt; i++) {
+          const roll = Math.floor(Math.random() * 20) + 1 + Number(u.init || 0);
+          entries.push({
+            id: `p${pi}_u${ui}_${i}`,
+            kind: u.cr === "Ally" ? "pc" : "mob",
+            name: cnt > 1 ? `${u.name} #${i}` : u.name,
+            ac: u.ac,
+            init: roll,
+            initMod: Number(u.init || 0),
+            maxHp: u.hp || 10
+          });
+        }
+      });
+      entries.sort((a, b) => b.init - a.init);
+      state.initEntries = entries;
+      state.initRound = 1;
+      state.initTurn = 0;
+      state.initPodName = pod.short || pod.name;
+      renderCombat();
+      saveState();
+    }
+
+    function renderInitTracker() {
+      document.getElementById("init-round").textContent = `Round ${state.initRound}`;
+      document.getElementById("init-pod-label").textContent = state.initPodName ? `Active: ${state.initPodName}` : "Click 'Load into Initiative' on any pod below";
+      const listEl = document.getElementById("init-list");
+      if (!state.initEntries.length) {
+        listEl.innerHTML = `<div class="col-span-full text-[var(--muted)] italic py-1">No encounter loaded yet. Pick a pod below and click "Load into Initiative" to auto-roll enemy initiative alongside the 4 PCs.</div>`;
+        return;
+      }
+      listEl.innerHTML = state.initEntries.map((e, idx) => {
+        const active = idx === state.initTurn;
+        const isMob = e.kind === "mob";
+        const curHp = isMob ? (state.unitHP[e.id] != null ? state.unitHP[e.id] : e.maxHp) : e.hp;
+        const thp = isMob ? (state.unitTHP[e.id] || 0) : 0;
+        const conds = isMob ? (state.unitConds[e.id] || []) : [];
+        const down = curHp <= 0;
+        const bloodied = !down && curHp <= Math.floor(e.maxHp / 2);
+        const borderCls = active ? "border-[var(--primary)] ring-1 ring-[var(--primary)]" : "border-[var(--border)]";
+        return `
+          <div class="p-2 rounded-lg border ${borderCls} bg-[var(--content)] space-y-1 ${down ? 'opacity-50' : ''}">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <input type="number" data-init-idx="${idx}" value="${e.init}" class="w-11 px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-center text-xs" />
+                <span class="font-bold truncate ${e.kind === 'pc' ? 'text-[var(--success)]' : ''} ${down ? 'line-through' : ''}">${active ? '> ' : ''}${esc(e.name)}</span>
+              </div>
+              <span class="font-mono text-[var(--muted)] shrink-0">AC ${esc(String(e.ac).split(' ')[0])}</span>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-mono ${down ? 'text-[var(--error)] font-bold' : (bloodied ? 'text-[var(--warning)] font-bold' : '')}">
+                ${curHp}/${e.maxHp}${thp > 0 ? ' +' + thp + 'T' : ''} ${down ? 'KO' : (bloodied ? 'BLD' : '')}
+              </span>
+              <div class="flex gap-1">
+                <button data-init-hp="${idx}" data-d="-5" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)]">-5</button>
+                <button data-init-hp="${idx}" data-d="-1" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)]">-1</button>
+                <button data-init-hp="${idx}" data-d="1" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)]">+1</button>
+              </div>
+            </div>
+            ${conds.length ? `<div class="flex flex-wrap gap-1">${conds.map(c => `<span class="px-1.5 py-0.2 rounded text-[10px] bg-[var(--error)] text-white font-semibold">${esc(c)}</span>`).join("")}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-init-idx]").forEach(inp => {
+        inp.addEventListener("change", () => {
+          const i = Number(inp.dataset.initIdx);
+          if (state.initEntries[i]) state.initEntries[i].init = Number(inp.value) || 0;
+          saveState();
+        });
+      });
+      listEl.querySelectorAll("[data-init-hp]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.initHp);
+          const d = Number(btn.dataset.d);
+          const ent = state.initEntries[i];
+          if (!ent) return;
+          if (ent.kind === "mob") {
+            applyDamageOrHeal(ent.id, ent.maxHp, d);
+          } else {
+            ent.hp = Math.max(0, Math.min(ent.maxHp, (ent.hp || 0) + d));
+          }
+          renderCombat();
+          saveState();
+        });
+      });
+    }
+
+    function renderCombat() {
+      const filtersEl = document.getElementById("pod-filters");
+      const filterOpts = [{ id: "all", label: "All Pods" }].concat((DATA.pods || []).map(p => ({ id: p.id, label: p.short || p.name })));
+      filtersEl.innerHTML = filterOpts.map(f => `
+        <button data-pfilter="${esc(f.id)}" class="px-2.5 py-1 rounded text-xs font-semibold border border-[var(--border)] ${state.activePodFilter === f.id ? 'pill-active' : 'bg-[var(--content)]'}">${esc(f.label)}</button>
+      `).join("");
+      filtersEl.querySelectorAll("[data-pfilter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activePodFilter = btn.dataset.pfilter;
+          renderCombat();
+          saveState();
+        });
+      });
+
+      renderInitTracker();
+
+      const pg = document.getElementById("pods-grid");
+      pg.innerHTML = (DATA.pods || []).map((pod, pi) => {
+        if (state.activePodFilter !== "all" && state.activePodFilter !== pod.id) return "";
+        return `
+        <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm">${esc(pod.name)}</div>
+              <div class="font-mono text-[var(--warning)] mt-0.5">${esc(pod.budget || "")}</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-load-init="${pi}" class="px-2.5 py-1 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-fg)]">Load into Initiative</button>
+              <button data-reset-pod="${pi}" class="px-2.5 py-1 rounded text-xs border border-[var(--border)] bg-[var(--content)]">Reset Pod</button>
+            </div>
+          </div>
+          <p class="text-[var(--muted)] leading-relaxed p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">${esc(pod.tactics || "")}</p>
+          <div class="space-y-3">
+            ${(pod.units || []).map((u, ui) => {
+              const cnt = u.count || 1;
+              const instances = Array.from({ length: cnt }, (_, idx) => {
+                const key = `p${pi}_u${ui}_${idx + 1}`;
+                const cur = state.unitHP[key] != null ? state.unitHP[key] : u.hp;
+                const thp = state.unitTHP[key] || 0;
+                const pct = Math.max(0, Math.min(100, Math.round((cur / (u.hp || 1)) * 100)));
+                const down = cur <= 0;
+                const bloodied = !down && cur <= Math.floor((u.hp || 1) / 2);
+                const barColor = down ? "var(--error)" : (bloodied ? "var(--warning)" : "var(--success)");
+                const conds = state.unitConds[key] || [];
+                const limHtml = (u.limited || []).map(lim => {
+                  const lk = `${key}_${lim.id}`;
+                  const used = !!state.unitUsed[lk];
+                  return `
+                    <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)]">
+                      <label class="inline-flex items-center gap-1 cursor-pointer ${used ? 'line-through text-[var(--muted)]' : ''}">
+                        <input type="checkbox" data-lim="${lk}" ${used ? 'checked' : ''} />
+                        <span>${esc(lim.label)}</span>
+                      </label>
+                      ${lim.recharge ? `<button data-rech="${lk}" class="px-1 py-0.2 rounded bg-[var(--content)] border border-[var(--border)] font-mono text-[10px] hover:border-[var(--primary)]" title="Roll d6 Recharge 5-6">d6</button>` : ""}
+                    </div>
+                  `;
+                }).join("");
+                const condHtml = CONDITIONS.map(c => {
+                  const on = conds.includes(c);
+                  return `<button data-cond-k="${key}" data-cond="${c}" class="px-1.5 py-0.5 rounded text-[10px] border ${on ? 'bg-[var(--error)] text-white border-[var(--error)] font-bold' : 'border-[var(--border)] bg-[var(--card)] text-[var(--muted)]'}">${c}</button>`;
+                }).join("");
+                return `
+                  <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-2 ${down ? 'opacity-60' : ''}">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold">${cnt > 1 ? '#' + (idx + 1) + ' ' : ''}${cur}/${u.hp} HP${thp > 0 ? ' (+' + thp + ' THP)' : ''}</span>
+                        ${down ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--error)] text-white">DOWN / KO</span>' : (bloodied ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--warning)] text-black">BLOODIED</span>' : '')}
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1">
+                        <button data-hp="${key}" data-max="${u.hp}" data-d="-10" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] font-mono">-10</button>
+                        <button data-hp="${key}" data-max="${u.hp}" data-d="-5" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] font-mono">-5</button>
+                        <button data-hp="${key}" data-max="${u.hp}" data-d="-1" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] font-mono">-1</button>
+                        <button data-hp="${key}" data-max="${u.hp}" data-d="1" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] font-mono">+1</button>
+                        <button data-hp="${key}" data-max="${u.hp}" data-d="5" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] font-mono">+5</button>
+                        <input type="number" min="1" placeholder="Amt" data-amt="${key}" class="w-12 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] font-mono text-center" />
+                        <button data-apply="${key}" data-max="${u.hp}" data-sign="-1" class="px-1.5 py-0.5 rounded bg-[var(--error)] text-white font-semibold">Dmg</button>
+                        <button data-apply="${key}" data-max="${u.hp}" data-sign="1" class="px-1.5 py-0.5 rounded bg-[var(--success)] text-black font-semibold">Heal</button>
+                        <button data-thp="${key}" data-d="5" class="px-1.5 py-0.5 rounded border border-[var(--accent)] text-[var(--accent)] font-mono">+5T</button>
+                      </div>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-[var(--content)] overflow-hidden">
+                      <div style="width:${pct}%;background:${barColor};height:100%;"></div>
+                    </div>
+                    ${limHtml ? `<div class="flex flex-wrap items-center gap-1.5">${limHtml}</div>` : ""}
+                    <div class="flex flex-wrap items-center gap-1">${condHtml}</div>
+                  </div>
+                `;
+              }).join("");
+              return `
+                <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-1.5">
+                    <span class="font-bold text-sm">${esc(u.name)} ${cnt > 1 ? '(x' + cnt + ')' : ''}</span>
+                    <span class="font-mono text-[var(--primary)]">CR ${esc(u.cr)} | AC ${esc(u.ac)} | Spd ${esc(u.speed)} | Init ${u.init >= 0 ? '+' + u.init : u.init} | PP ${esc(u.pp)}</span>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 text-[var(--muted)]">
+                    <div><strong class="text-[var(--foreground)]">Saves:</strong> ${esc(u.saves || "None")} | <strong class="text-[var(--foreground)]">Def:</strong> ${esc(u.resist || "None")}</div>
+                    <div><strong class="text-[var(--foreground)]">Traits:</strong> ${esc(u.traits || "None")}</div>
+                    <div><strong class="text-[var(--foreground)]">Actions:</strong> ${esc(u.actions || "None")}</div>
+                    <div><strong class="text-[var(--foreground)]">BA / Reac:</strong> ${esc(u.bonus || "None")} / ${esc(u.reactions || "None")}</div>
+                  </div>
+                  <div class="space-y-2 pt-1">${instances}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>`;
+      }).join("");
+
+      pg.querySelectorAll("[data-load-init]").forEach(btn => {
+        btn.addEventListener("click", () => loadPodIntoInit(Number(btn.dataset.loadInit)));
+      });
+      pg.querySelectorAll("[data-reset-pod]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          initPodKeys(Number(btn.dataset.resetPod));
+          renderCombat();
+          saveState();
+        });
+      });
+      pg.querySelectorAll("[data-hp]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          applyDamageOrHeal(btn.dataset.hp, Number(btn.dataset.max), Number(btn.dataset.d));
+          renderCombat();
+          saveState();
+        });
+      });
+      pg.querySelectorAll("[data-apply]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.apply;
+          const inp = pg.querySelector(`[data-amt="${k}"]`);
+          const val = Math.abs(Number(inp && inp.value) || 0);
+          if (!val) return;
+          applyDamageOrHeal(k, Number(btn.dataset.max), val * Number(btn.dataset.sign));
+          renderCombat();
+          saveState();
+        });
+      });
+      pg.querySelectorAll("[data-thp]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.thp;
+          state.unitTHP[k] = (state.unitTHP[k] || 0) + Number(btn.dataset.d);
+          renderCombat();
+          saveState();
+        });
+      });
+      pg.querySelectorAll("[data-cond-k]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.condK;
+          const c = btn.dataset.cond;
+          const arr = state.unitConds[k] || [];
+          const i = arr.indexOf(c);
+          if (i >= 0) arr.splice(i, 1);
+          else arr.push(c);
+          state.unitConds[k] = arr;
+          renderCombat();
+          saveState();
+        });
+      });
+      pg.querySelectorAll("[data-lim]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          state.unitUsed[cb.dataset.lim] = cb.checked;
+          renderCombat();
+          saveState();
+        });
+      });
+      pg.querySelectorAll("[data-rech]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const r = Math.floor(Math.random() * 6) + 1;
+          const ok = r >= 5;
+          if (ok) state.unitUsed[btn.dataset.rech] = false;
+          document.getElementById("dice-out").textContent = `Recharge d6 -> ${r} (${ok ? 'RECHARGED!' : 'Not yet'})`;
+          renderCombat();
+          saveState();
+        });
+      });
+
+      document.getElementById("d12-grid").innerHTML = (DATA.d12_table || []).map(r => `
+        <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs">
+          <strong>#${esc(r.n)} ${esc(r.title)}:</strong> <span class="text-[var(--muted)]">${esc(r.desc || "")}</span>
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll("[data-die]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sides = Number(btn.dataset.die);
+        const r = Math.floor(Math.random() * sides) + 1;
+        const tag = sides === 20 ? (r === 20 ? " (NAT 20!)" : (r === 1 ? " (NAT 1!)" : "")) : "";
+        document.getElementById("dice-out").textContent = `d${sides} -> ${r}${tag}`;
+      });
+    });
+    document.getElementById("init-next").addEventListener("click", () => {
+      if (!state.initEntries.length) return;
+      state.initTurn += 1;
+      if (state.initTurn >= state.initEntries.length) {
+        state.initTurn = 0;
+        state.initRound += 1;
+      }
+      renderInitTracker();
+      saveState();
+    });
+    document.getElementById("init-prev").addEventListener("click", () => {
+      if (!state.initEntries.length) return;
+      state.initTurn -= 1;
+      if (state.initTurn < 0) {
+        state.initTurn = state.initEntries.length - 1;
+        state.initRound = Math.max(1, state.initRound - 1);
+      }
+      renderInitTracker();
+      saveState();
+    });
+    document.getElementById("init-sort").addEventListener("click", () => {
+      state.initEntries.sort((a, b) => b.init - a.init);
+      state.initTurn = 0;
+      renderInitTracker();
+      saveState();
+    });
+    document.getElementById("init-reroll").addEventListener("click", () => {
+      state.initEntries.forEach(e => {
+        if (e.kind === "mob") e.init = Math.floor(Math.random() * 20) + 1 + Number(e.initMod || 0);
+      });
+      state.initEntries.sort((a, b) => b.init - a.init);
+      state.initTurn = 0;
+      renderInitTracker();
+      saveState();
+    });
+    document.getElementById("init-clear").addEventListener("click", () => {
+      state.initEntries = [];
+      state.initRound = 1;
+      state.initTurn = 0;
+      state.initPodName = "";
+      renderInitTracker();
+      saveState();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+        document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
+      });
+    });
+
+    document.getElementById("gold-minus").addEventListener("click", () => {
+      state.gold = Math.max(0, state.gold - 5);
+      renderHeader();
+      saveState();
+    });
+    document.getElementById("gold-plus").addEventListener("click", () => {
+      state.gold += 10;
+      renderHeader();
+      saveState();
+    });
+    document.getElementById("mode-dm").addEventListener("click", () => {
+      state.mapMode = "dm";
+      document.getElementById("mode-dm").classList.add("pill-active");
+      document.getElementById("mode-player").classList.remove("pill-active");
+      renderOverview();
+    });
+    document.getElementById("mode-player").addEventListener("click", () => {
+      state.mapMode = "player";
+      document.getElementById("mode-player").classList.add("pill-active");
+      document.getElementById("mode-dm").classList.remove("pill-active");
+      renderOverview();
+    });
+    document.getElementById("toggle-ra").addEventListener("click", (e) => {
+      const box = document.getElementById("open-ra");
+      box.classList.toggle("hidden");
+      e.target.textContent = box.classList.contains("hidden") ? "Show Read-Aloud" : "Hide Read-Aloud";
+    });
+    document.getElementById("reset-clocks").addEventListener("click", () => {
+      state.clocks = DATA.clocks.map(c => ({ ...c }));
+      renderOverview();
+      saveState();
+    });
+    document.getElementById("reset-hp").addEventListener("click", () => {
+      initHP();
+      renderCombat();
+      saveState();
+    });
+    document.getElementById("roll-d12").addEventListener("click", () => {
+      const n = Math.floor(Math.random() * 12) + 1;
+      const hit = (DATA.d12_table || []).find(x => Number(x.n) === n);
+      const out = document.getElementById("d12-out");
+      out.textContent = hit ? `Rolled d12 #${n} (${hit.title}): ${hit.desc}` : `Rolled #${n}`;
+      out.classList.remove("hidden");
+    });
+    document.getElementById("search-box").addEventListener("input", (e) => {
+      state.query = e.target.value.trim();
+      renderFilterable();
+    });
+
+    const themeBtn = document.getElementById("theme-btn");
+    if (localStorage.getItem("elmer_dm_theme") === "light") {
+      document.documentElement.classList.add("light");
+      themeBtn.textContent = "Dark Mode";
+    }
+    themeBtn.addEventListener("click", () => {
+      const isLight = document.documentElement.classList.toggle("light");
+      themeBtn.textContent = isLight ? "Dark Mode" : "Light Mode";
+      try { localStorage.setItem("elmer_dm_theme", isLight ? "light" : "dark"); } catch (e) {}
+    });
+
+    loadState();
+    renderHeader();
+    renderOverview();
+    renderFilterable();
+    renderCombat();
+  </script>
+</body>
+</html>
